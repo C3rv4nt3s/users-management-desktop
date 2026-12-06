@@ -1,0 +1,15 @@
+package com.jcaa.usersmanagement.application.service.mapper;
+
+import com.jcaa.usersmanagement.application.service.dto.command.CreateProvinceCommand;
+import com.jcaa.usersmanagement.domain.model.ProvinceModel;
+import com.jcaa.usersmanagement.domain.valueobject.ProvinceId;
+import com.jcaa.usersmanagement.domain.valueobject.ProvinceName;
+import lombok.experimental.UtilityClass;
+
+@UtilityClass
+public class ProvinceApplicationMapper {
+
+  public ProvinceModel fromCreateCommandToModel(final CreateProvinceCommand command) {
+    return ProvinceModel.create(new ProvinceId(command.id()), new ProvinceName(command.name()));
+  }
+}
