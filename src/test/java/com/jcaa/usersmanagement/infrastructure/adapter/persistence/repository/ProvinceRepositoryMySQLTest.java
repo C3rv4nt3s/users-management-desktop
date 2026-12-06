@@ -189,4 +189,26 @@ class ProvinceRepositoryMySQLTest {
 
     assertThrows(PersistenceException.class, () -> repository.update(provinceModel));
   }
+
+  // ── delete()
+
+  @Test
+  @DisplayName("delete() executes DELETE with the province id")
+  void shouldDeleteProvince() throws SQLException {
+    when(connection.prepareStatement(anyString())).thenReturn(statement);
+
+    repository.delete(provinceId);
+
+    verify(statement).setString(1, ID);
+    verify(statement).executeUpdate();
+  }
+
+  @Test
+  @DisplayName("delete() throws PersistenceException when DELETE raises SQLException")
+  void shouldThrowPersistenceExceptionWhenDeleteFails() throws SQLException {
+    when(connection.prepareStatement(anyString())).thenReturn(statement);
+    when(statement.executeUpdate()).thenThrow(new SQLException("Delete failed"));
+
+    assertThrows(PersistenceException.class, () -> repository.delete(provinceId));
+  }
 }

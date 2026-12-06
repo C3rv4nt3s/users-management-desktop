@@ -3,6 +3,7 @@ package com.jcaa.usersmanagement.application.service.mapper;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.jcaa.usersmanagement.application.service.dto.command.CreateProvinceCommand;
+import com.jcaa.usersmanagement.application.service.dto.command.DeleteProvinceCommand;
 import com.jcaa.usersmanagement.application.service.dto.command.UpdateProvinceCommand;
 import com.jcaa.usersmanagement.application.service.dto.query.GetProvinceByIdQuery;
 import com.jcaa.usersmanagement.domain.exception.InvalidProvinceIdException;
@@ -54,5 +55,13 @@ class ProvinceApplicationMapperTest {
     assertAll(
         () -> assertEquals(new ProvinceId("13"), model.getId()),
         () -> assertEquals(new ProvinceName("Ciudad Real Norte"), model.getName()));
+  }
+
+  @Test
+  @DisplayName("fromDeleteCommandToProvinceId() retorna el ProvinceId")
+  void shouldMapDeleteCommandToProvinceId() {
+    assertEquals(
+        new ProvinceId("13"),
+        ProvinceApplicationMapper.fromDeleteCommandToProvinceId(new DeleteProvinceCommand("13")));
   }
 }
