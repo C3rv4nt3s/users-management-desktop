@@ -1,22 +1,29 @@
 package com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli;
 
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.CreateMunicipalityHandler;
+import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.CreateProvinceHandler;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.CreateUserHandler;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.DeleteMunicipalityHandler;
+import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.DeleteProvinceHandler;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.DeleteUserHandler;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.FindMunicipalityByIdHandler;
+import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.FindProvinceByIdHandler;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.FindUserByIdHandler;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.ListMunicipalitiesHandler;
+import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.ListProvincesHandler;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.ListUsersHandler;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.LoginHandler;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.OperationHandler;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.UpdateMunicipalityHandler;
+import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.UpdateProvinceHandler;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.UpdateUserHandler;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.io.ConsoleIO;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.io.MunicipalityResponsePrinter;
+import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.io.ProvinceResponsePrinter;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.io.UserResponsePrinter;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.menu.MenuOption;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.MunicipalityController;
+import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.ProvinceController;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.UserController;
 import jakarta.validation.ConstraintViolationException;
 import java.util.Map;
@@ -36,13 +43,15 @@ public final class UserManagementCli {
 
   private final UserController userController;
   private final MunicipalityController municipalityController;
+  private final ProvinceController provinceController;
   private final ConsoleIO console;
 
   public void start() {
     console.println(BANNER);
     final UserResponsePrinter printer = new UserResponsePrinter(console);
     final MunicipalityResponsePrinter municipalityPrinter = new MunicipalityResponsePrinter(console);
-    runLoop(buildHandlers(printer, municipalityPrinter));
+    final ProvinceResponsePrinter provincePrinter = new ProvinceResponsePrinter(console);
+    runLoop(buildHandlers(printer, municipalityPrinter, provincePrinter));
   }
 
   private void runLoop(final Map<MenuOption, OperationHandler> handlers) {
@@ -77,7 +86,9 @@ public final class UserManagementCli {
   }
 
   private Map<MenuOption, OperationHandler> buildHandlers(
-      final UserResponsePrinter printer, final MunicipalityResponsePrinter municipalityPrinter) {
+      final UserResponsePrinter printer,
+      final MunicipalityResponsePrinter municipalityPrinter,
+      final ProvinceResponsePrinter provincePrinter) {
     return Map.ofEntries(
         Map.entry(MenuOption.LIST_USERS, new ListUsersHandler(userController, printer)),
         Map.entry(MenuOption.FIND_USER, new FindUserByIdHandler(userController, console, printer)),
@@ -99,7 +110,22 @@ public final class UserManagementCli {
             new UpdateMunicipalityHandler(municipalityController, console, municipalityPrinter)),
         Map.entry(
             MenuOption.DELETE_MUNICIPALITY,
-            new DeleteMunicipalityHandler(municipalityController, console)));
+            new DeleteMunicipalityHandler(municipalityController, console)),
+        Map.entry(
+            MenuOption.LIST_PROVINCES,
+            new ListProvincesHandler(provinceController, provincePrinter)),
+        Map.entry(
+            MenuOption.FIND_PROVINCE,
+            new FindProvinceByIdHandler(provinceController, console, provincePrinter)),
+        Map.entry(
+            MenuOption.CREATE_PROVINCE,
+            new CreateProvinceHandler(provinceController, console, provincePrinter)),
+        Map.entry(
+            MenuOption.UPDATE_PROVINCE,
+            new UpdateProvinceHandler(provinceController, console, provincePrinter)),
+        Map.entry(
+            MenuOption.DELETE_PROVINCE,
+            new DeleteProvinceHandler(provinceController, console)));
   }
 
   private void printMenu() {
