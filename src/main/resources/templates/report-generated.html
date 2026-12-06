@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="UTF-8"><title>Reporte generado</title></head>
+<body style="font-family: Arial, sans-serif; color: #222;">
+  <h2 style="color: #1F4E78;">Se generó un reporte del Censo de población</h2>
+  <p>Hola {{recipientName}}, la aplicación users-management-desktop generó el siguiente reporte:</p>
+  <table cellpadding="6" style="border-collapse: collapse;">
+    <tr><td><strong>Consulta</strong></td><td>{{queryTitle}}</td></tr>
+    <tr><td><strong>Fecha</strong></td><td>{{generatedAt}}</td></tr>
+    <tr><td><strong>Formato</strong></td><td>{{format}}</td></tr>
+    <tr><td><strong>Cantidad de registros</strong></td><td>{{recordCount}}</td></tr>
+    <tr><td><strong>Archivo</strong></td><td>{{fileName}}</td></tr>
+  </table>
+  <p style="color: #777; font-size: 12px;">Mensaje automático: no contiene datos personales ni contraseñas.</p>
+</body>
+</html>
