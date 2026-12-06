@@ -14,6 +14,12 @@ public final class PersistenceException extends RuntimeException {
     super(message, cause);
   }
 
+  private static final String MESSAGE_PROVINCE_SAVE = "Failed to save province with ID: '%s'.";
+  private static final String MESSAGE_PROVINCE_UPDATE = "Failed to update province with ID: '%s'.";
+  private static final String MESSAGE_PROVINCE_FIND = "Failed to find province with ID: '%s'.";
+  private static final String MESSAGE_PROVINCE_ALL = "Failed to retrieve all provinces.";
+  private static final String MESSAGE_PROVINCE_DELETE = "Failed to delete province with ID: '%s'.";
+
   public static PersistenceException becauseSaveFailed(final String userId, final Throwable cause) {
     return new PersistenceException(String.format(MESSAGE_SAVE, userId), cause);
   }
@@ -44,5 +50,29 @@ public final class PersistenceException extends RuntimeException {
 
   public static PersistenceException becauseConnectionFailed(final Throwable cause) {
     return new PersistenceException(MESSAGE_CONNECTION, cause);
+  }
+
+  public static PersistenceException becauseProvinceSaveFailed(
+      final String provinceId, final Throwable cause) {
+    return new PersistenceException(String.format(MESSAGE_PROVINCE_SAVE, provinceId), cause);
+  }
+
+  public static PersistenceException becauseProvinceUpdateFailed(
+      final String provinceId, final Throwable cause) {
+    return new PersistenceException(String.format(MESSAGE_PROVINCE_UPDATE, provinceId), cause);
+  }
+
+  public static PersistenceException becauseProvinceFindByIdFailed(
+      final String provinceId, final Throwable cause) {
+    return new PersistenceException(String.format(MESSAGE_PROVINCE_FIND, provinceId), cause);
+  }
+
+  public static PersistenceException becauseProvinceFindAllFailed(final Throwable cause) {
+    return new PersistenceException(MESSAGE_PROVINCE_ALL, cause);
+  }
+
+  public static PersistenceException becauseProvinceDeleteFailed(
+      final String provinceId, final Throwable cause) {
+    return new PersistenceException(String.format(MESSAGE_PROVINCE_DELETE, provinceId), cause);
   }
 }
