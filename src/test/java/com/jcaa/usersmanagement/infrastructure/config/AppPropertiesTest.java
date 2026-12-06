@@ -154,4 +154,69 @@ class AppPropertiesTest {
         () -> appProperties.getInt(KEY_STRING),
         "must throw NumberFormatException when the key value is a non-numeric string");
   }
+
+  // ── overrides externos (credenciales fuera del repositorio) ───────────────────────────
+
+  private static java.io.InputStream classpathStream(final String content) {
+    return new java.io.ByteArrayInputStream(content.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+  }
+
+  @Test
+  @DisplayName("Una variable de entorno tiene prioridad sobre el archivo del classpath")
+  void shouldPreferEnvironmentVariableOverClasspath() {
+    final AppProperties props =
+        new AppProperties(
+            classpathStream("db.host=localhost\n"),
+            name -> "DB_HOST".equals(name) ? "remote.example.com" : null,
+            null);
+
+    assertEquals("remote.example.com", props.get("db.host"));
+  }
+
+  @Test
+  @DisplayName("El archivo externo tiene prioridad sobre el classpath y la variable de entorno sobre ambos")
+  void shouldApplyExternalFileBelowEnvironment(@org.junit.jupiter.api.io.TempDir final java.nio.file.Path dir)
+      throws java.io.IOException {
+    final java.nio.file.Path external = dir.resolve("application.properties");
+    java.nio.file.Files.writeString(external, "db.host=external-host\ndb.name=censo\n");
+
+    final AppProperties props =
+        new AppProperties(
+            classpathStream("db.host=localhost\ndb.name=crud\ndb.port=3306\n"),
+            name -> "DB_NAME".equals(name) ? "from-env" : null,
+            external);
+
+    assertAll(
+        () -> assertEquals("external-host", props.get("db.host")),
+        () -> assertEquals("from-env", props.get("db.name")),
+        () -> assertEquals(3306, props.getInt("db.port")));
+  }
+
+  @Test
+  @DisplayName("Si el archivo externo indicado no existe se lanza ConfigurationException")
+  void shouldFailWhenExternalFileDoesNotExist(@org.junit.jupiter.api.io.TempDir final java.nio.file.Path dir) {
+    final java.nio.file.Path missing = dir.resolve("no-existe.properties");
+    final java.io.InputStream stream = classpathStream("db.host=localhost\n");
+
+    assertThrows(ConfigurationException.class, () -> new AppProperties(stream, name -> null, missing));
+  }
+
+  @Test
+  @DisplayName("getOrDefault() devuelve el valor por defecto cuando la clave no está configurada")
+  void shouldReturnDefaultForMissingOptionalKey() {
+    final AppProperties props = new AppProperties(classpathStream("db.host=localhost\n"), n -> null, null);
+
+    assertAll(
+        () -> assertEquals("reports", props.getOrDefault("reports.output.dir", "reports")),
+        () -> assertEquals("localhost", props.getOrDefault("db.host", "otro")));
+  }
+
+  @Test
+  @DisplayName("toEnvironmentName() convierte la clave al nombre de variable de entorno")
+  void shouldConvertKeyToEnvironmentName() {
+    assertAll(
+        () -> assertEquals("DB_PASSWORD", AppProperties.toEnvironmentName("db.password")),
+        () -> assertEquals("SMTP_FROM_ADDRESS", AppProperties.toEnvironmentName("smtp.from.address")),
+        () -> assertEquals("REPORTS_NOTIFY_TO", AppProperties.toEnvironmentName("reports.notify-to")));
+  }
 }
