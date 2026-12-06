@@ -54,6 +54,7 @@ public final class DependencyContainer {
   private static final String DB_NAME = "db.name";
   private static final String DB_USER = "db.username";
   private static final String DB_PASSWORD = "db.password";
+  private static final String DB_SSL_MODE = "db.ssl.mode";
 
   private static final String SMTP_HOST = "smtp.host";
   private static final String SMTP_PORT = "smtp.port";
@@ -67,7 +68,7 @@ public final class DependencyContainer {
   private final ProvinceController provinceController;
 
   public DependencyContainer() {
-    final AppProperties properties = new AppProperties();
+    final AppProperties properties = AppProperties.withExternalOverrides();
 
     final Connection connection = buildDatabaseConnection(properties);
     final UserRepositoryMySQL userRepository = new UserRepositoryMySQL(connection);
@@ -156,14 +157,17 @@ public final class DependencyContainer {
   }
 
   private static Connection buildDatabaseConnection(final AppProperties properties) {
-    final DatabaseConfig config =
-        new DatabaseConfig(
-            properties.get(DB_HOST),
-            properties.getInt(DB_PORT),
-            properties.get(DB_NAME),
-            properties.get(DB_USER),
-            properties.get(DB_PASSWORD));
-    return DatabaseConnectionFactory.createConnection(config);
+    return DatabaseConnectionFactory.createConnection(buildDatabaseConfig(properties));
+  }
+
+  private static DatabaseConfig buildDatabaseConfig(final AppProperties properties) {
+    return new DatabaseConfig(
+        properties.get(DB_HOST),
+        properties.getInt(DB_PORT),
+        properties.get(DB_NAME),
+        properties.get(DB_USER),
+        properties.get(DB_PASSWORD),
+        properties.getOrDefault(DB_SSL_MODE, DatabaseConfig.SSL_DISABLED));
   }
 
   private static SmtpConfig buildSmtpConfig(final AppProperties properties) {
