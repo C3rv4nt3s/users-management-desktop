@@ -1,35 +1,47 @@
 package com.jcaa.usersmanagement.infrastructure.config;
 
 import com.jcaa.usersmanagement.application.port.in.CreateMunicipalityUseCase;
+import com.jcaa.usersmanagement.application.port.in.CreateProvinceUseCase;
 import com.jcaa.usersmanagement.application.port.in.CreateUserUseCase;
 import com.jcaa.usersmanagement.application.port.in.DeleteMunicipalityUseCase;
+import com.jcaa.usersmanagement.application.port.in.DeleteProvinceUseCase;
 import com.jcaa.usersmanagement.application.port.in.DeleteUserUseCase;
 import com.jcaa.usersmanagement.application.port.in.GetAllMunicipalitiesUseCase;
+import com.jcaa.usersmanagement.application.port.in.GetAllProvincesUseCase;
 import com.jcaa.usersmanagement.application.port.in.GetAllUsersUseCase;
 import com.jcaa.usersmanagement.application.port.in.GetMunicipalityByIdUseCase;
+import com.jcaa.usersmanagement.application.port.in.GetProvinceByIdUseCase;
 import com.jcaa.usersmanagement.application.port.in.GetUserByIdUseCase;
 import com.jcaa.usersmanagement.application.port.in.LoginUseCase;
 import com.jcaa.usersmanagement.application.port.in.UpdateMunicipalityUseCase;
+import com.jcaa.usersmanagement.application.port.in.UpdateProvinceUseCase;
 import com.jcaa.usersmanagement.application.port.in.UpdateUserUseCase;
 import com.jcaa.usersmanagement.application.service.CreateMunicipalityService;
+import com.jcaa.usersmanagement.application.service.CreateProvinceService;
 import com.jcaa.usersmanagement.application.service.CreateUserService;
 import com.jcaa.usersmanagement.application.service.DeleteMunicipalityService;
+import com.jcaa.usersmanagement.application.service.DeleteProvinceService;
 import com.jcaa.usersmanagement.application.service.DeleteUserService;
 import com.jcaa.usersmanagement.application.service.EmailNotificationService;
 import com.jcaa.usersmanagement.application.service.GetAllMunicipalitiesService;
+import com.jcaa.usersmanagement.application.service.GetAllProvincesService;
 import com.jcaa.usersmanagement.application.service.GetAllUsersService;
 import com.jcaa.usersmanagement.application.service.GetMunicipalityByIdService;
+import com.jcaa.usersmanagement.application.service.GetProvinceByIdService;
 import com.jcaa.usersmanagement.application.service.GetUserByIdService;
 import com.jcaa.usersmanagement.application.service.LoginService;
 import com.jcaa.usersmanagement.application.service.UpdateMunicipalityService;
+import com.jcaa.usersmanagement.application.service.UpdateProvinceService;
 import com.jcaa.usersmanagement.application.service.UpdateUserService;
 import com.jcaa.usersmanagement.infrastructure.adapter.email.JavaMailEmailSenderAdapter;
 import com.jcaa.usersmanagement.infrastructure.adapter.email.SmtpConfig;
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.config.DatabaseConfig;
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.config.DatabaseConnectionFactory;
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.repository.MunicipalityRepositoryInMemory;
+import com.jcaa.usersmanagement.infrastructure.adapter.persistence.repository.ProvinceRepositoryMySQL;
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.repository.UserRepositoryMySQL;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.MunicipalityController;
+import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.ProvinceController;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.UserController;
 
 import java.sql.Connection;
@@ -52,6 +64,7 @@ public final class DependencyContainer {
 
   private final UserController userController;
   private final MunicipalityController municipalityController;
+  private final ProvinceController provinceController;
 
   public DependencyContainer() {
     final AppProperties properties = new AppProperties();
@@ -106,6 +119,28 @@ public final class DependencyContainer {
             deleteMunicipalityUseCase,
             getMunicipalityByIdUseCase,
             getAllMunicipalitiesUseCase);
+
+    // Province (CEA: Censo de población) — adaptador MySQL (JDBC, sin ORM) sobre la tabla provincias
+    final ProvinceRepositoryMySQL provinceRepository = new ProvinceRepositoryMySQL(connection);
+
+    final CreateProvinceUseCase createProvinceUseCase =
+        new CreateProvinceService(provinceRepository, provinceRepository, validator);
+    final UpdateProvinceUseCase updateProvinceUseCase =
+        new UpdateProvinceService(provinceRepository, provinceRepository, validator);
+    final DeleteProvinceUseCase deleteProvinceUseCase =
+        new DeleteProvinceService(provinceRepository, provinceRepository, validator);
+    final GetProvinceByIdUseCase getProvinceByIdUseCase =
+        new GetProvinceByIdService(provinceRepository, validator);
+    final GetAllProvincesUseCase getAllProvincesUseCase =
+        new GetAllProvincesService(provinceRepository);
+
+    this.provinceController =
+        new ProvinceController(
+            createProvinceUseCase,
+            updateProvinceUseCase,
+            deleteProvinceUseCase,
+            getProvinceByIdUseCase,
+            getAllProvincesUseCase);
   }
 
   public UserController userController() {
@@ -114,6 +149,10 @@ public final class DependencyContainer {
 
   public MunicipalityController municipalityController() {
     return municipalityController;
+  }
+
+  public ProvinceController provinceController() {
+    return provinceController;
   }
 
   private static Connection buildDatabaseConnection(final AppProperties properties) {
