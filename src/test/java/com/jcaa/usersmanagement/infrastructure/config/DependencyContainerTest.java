@@ -9,6 +9,7 @@ import static org.mockito.Mockito.mockStatic;
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.exception.PersistenceException;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.MunicipalityController;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.ProvinceController;
+import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.ReportController;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.UserController;
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -174,6 +175,31 @@ class DependencyContainerTest {
       // Assert
       assertSame(
           first, second, "provinceController() must return the same instance on every call");
+    }
+  }
+
+  // ── reportController() — consultas, exportación y notificación (examen final)
+
+  @Test
+  @DisplayName("reportController() returns the same non-null ReportController on every call")
+  void shouldReturnTheSameReportControllerInstanceOnEveryCall() {
+    // Arrange
+    try (final MockedStatic<DriverManager> mockedDriverManager = mockStatic(DriverManager.class)) {
+      mockedDriverManager
+          .when(
+              () ->
+                  DriverManager.getConnection(
+                      any(String.class), any(String.class), any(String.class)))
+          .thenReturn(mockConnection);
+      final DependencyContainer container = new DependencyContainer();
+
+      // Act
+      final ReportController first = container.reportController();
+      final ReportController second = container.reportController();
+
+      // Assert
+      assertNotNull(first, "reportController() must return a non-null ReportController");
+      assertSame(first, second, "reportController() must return the same instance on every call");
     }
   }
 
