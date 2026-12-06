@@ -3,6 +3,7 @@ package com.jcaa.usersmanagement.infrastructure.adapter.persistence.repository;
 import com.jcaa.usersmanagement.application.port.out.GetAllProvincesPort;
 import com.jcaa.usersmanagement.application.port.out.GetProvinceByIdPort;
 import com.jcaa.usersmanagement.application.port.out.SaveProvincePort;
+import com.jcaa.usersmanagement.application.port.out.UpdateProvincePort;
 import com.jcaa.usersmanagement.domain.exception.ProvinceNotFoundException;
 import com.jcaa.usersmanagement.domain.model.ProvinceModel;
 import com.jcaa.usersmanagement.domain.valueobject.ProvinceId;
@@ -29,7 +30,8 @@ import java.util.Optional;
 public final class ProvinceRepositoryMySQL
     implements SaveProvincePort,
         GetProvinceByIdPort,
-        GetAllProvincesPort {
+        GetAllProvincesPort,
+        UpdateProvincePort {
 
   private static final String SQL_INSERT =
       "INSERT INTO provincias (codigo_provincia, nombre_provincia) VALUES (?, ?)";
@@ -39,6 +41,9 @@ public final class ProvinceRepositoryMySQL
 
   private static final String SQL_SELECT_ALL =
       "SELECT codigo_provincia, nombre_provincia FROM provincias ORDER BY nombre_provincia ASC";
+
+  private static final String SQL_UPDATE =
+      "UPDATE provincias SET nombre_provincia = ? WHERE codigo_provincia = ?";
 
   private final Connection connection;
 
@@ -73,6 +78,13 @@ public final class ProvinceRepositoryMySQL
     }
   }
 
+  @Override
+  public ProvinceModel update(final ProvinceModel province) {
+    final ProvincePersistenceDto dto = ProvincePersistenceMapper.fromModelToDto(province);
+    executeUpdate(dto);
+    return findByIdOrFail(province.getId());
+  }
+
   private void executeSave(final ProvincePersistenceDto dto) {
     try (final PreparedStatement statement = connection.prepareStatement(SQL_INSERT)) {
       statement.setString(1, dto.id());
@@ -80,6 +92,16 @@ public final class ProvinceRepositoryMySQL
       statement.executeUpdate();
     } catch (final SQLException exception) {
       throw PersistenceException.becauseProvinceSaveFailed(dto.id(), exception);
+    }
+  }
+
+  private void executeUpdate(final ProvincePersistenceDto dto) {
+    try (final PreparedStatement statement = connection.prepareStatement(SQL_UPDATE)) {
+      statement.setString(1, dto.name());
+      statement.setString(2, dto.id());
+      statement.executeUpdate();
+    } catch (final SQLException exception) {
+      throw PersistenceException.becauseProvinceUpdateFailed(dto.id(), exception);
     }
   }
 
