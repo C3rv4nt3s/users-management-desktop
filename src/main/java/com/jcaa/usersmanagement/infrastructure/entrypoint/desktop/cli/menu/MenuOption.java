@@ -24,6 +24,7 @@ public enum MenuOption {
   CREATE_PROVINCE(14, "Create province"),
   UPDATE_PROVINCE(15, "Update province"),
   DELETE_PROVINCE(16, "Delete province"),
+  CENSUS_REPORTS(17, "Census queries, exports and email notification"),
   EXIT(0, "Exit");
 
   private final int number;
