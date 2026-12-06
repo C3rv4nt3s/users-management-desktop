@@ -1,5 +1,6 @@
 package com.jcaa.usersmanagement.infrastructure.adapter.persistence.repository;
 
+import com.jcaa.usersmanagement.application.port.out.GetAllProvincesPort;
 import com.jcaa.usersmanagement.application.port.out.GetProvinceByIdPort;
 import com.jcaa.usersmanagement.application.port.out.SaveProvincePort;
 import com.jcaa.usersmanagement.domain.exception.ProvinceNotFoundException;
@@ -15,6 +16,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -26,13 +28,17 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public final class ProvinceRepositoryMySQL
     implements SaveProvincePort,
-        GetProvinceByIdPort {
+        GetProvinceByIdPort,
+        GetAllProvincesPort {
 
   private static final String SQL_INSERT =
       "INSERT INTO provincias (codigo_provincia, nombre_provincia) VALUES (?, ?)";
 
   private static final String SQL_SELECT_BY_ID =
       "SELECT codigo_provincia, nombre_provincia FROM provincias WHERE codigo_provincia = ? LIMIT 1";
+
+  private static final String SQL_SELECT_ALL =
+      "SELECT codigo_provincia, nombre_provincia FROM provincias ORDER BY nombre_provincia ASC";
 
   private final Connection connection;
 
@@ -54,6 +60,16 @@ public final class ProvinceRepositoryMySQL
       return Optional.of(ProvincePersistenceMapper.fromResultSetToModel(resultSet));
     } catch (final SQLException exception) {
       throw PersistenceException.becauseProvinceFindByIdFailed(provinceId.value(), exception);
+    }
+  }
+
+  @Override
+  public List<ProvinceModel> getAll() {
+    try (final PreparedStatement statement = connection.prepareStatement(SQL_SELECT_ALL)) {
+      final ResultSet resultSet = statement.executeQuery();
+      return ProvincePersistenceMapper.fromResultSetToModelList(resultSet);
+    } catch (final SQLException exception) {
+      throw PersistenceException.becauseProvinceFindAllFailed(exception);
     }
   }
 
