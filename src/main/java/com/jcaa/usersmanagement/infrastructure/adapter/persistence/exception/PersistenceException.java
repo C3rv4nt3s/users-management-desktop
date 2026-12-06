@@ -20,6 +20,9 @@ public final class PersistenceException extends RuntimeException {
   private static final String MESSAGE_PROVINCE_ALL = "Failed to retrieve all provinces.";
   private static final String MESSAGE_PROVINCE_DELETE = "Failed to delete province with ID: '%s'.";
 
+  private static final String MESSAGE_CENSUS_QUERY =
+      "Census query #%d could not be executed: the database did not respond or rejected the query.";
+
   public static PersistenceException becauseSaveFailed(final String userId, final Throwable cause) {
     return new PersistenceException(String.format(MESSAGE_SAVE, userId), cause);
   }
@@ -74,5 +77,10 @@ public final class PersistenceException extends RuntimeException {
   public static PersistenceException becauseProvinceDeleteFailed(
       final String provinceId, final Throwable cause) {
     return new PersistenceException(String.format(MESSAGE_PROVINCE_DELETE, provinceId), cause);
+  }
+
+  public static PersistenceException becauseCensusQueryFailed(
+      final int queryNumber, final Throwable cause) {
+    return new PersistenceException(String.format(MESSAGE_CENSUS_QUERY, queryNumber), cause);
   }
 }
