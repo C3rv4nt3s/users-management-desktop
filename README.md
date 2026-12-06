@@ -67,3 +67,50 @@ Los municipios se guardan en memoria: se pierden al cerrar la aplicación.
 ```bash
 mvn test
 ```
+
+
+---
+
+## Unidad 3: entidad `Province` con adaptador MySQL (JDBC, sin ORM)
+
+Se agregó el CRUDL de la entidad **Province** (provincia) del caso de estudio (Censo de población),
+persistida en una base de datos relacional **local** (MySQL) con JDBC puro (`PreparedStatement`), **sin ORM**.
+`Province` es la entidad padre de `Municipality`: el código de 2 dígitos de la provincia es el prefijo del
+código del municipio (`13` → `13034`) y el método `ProvinceModel.includes(MunicipalityId)` expresa esa regla.
+
+La tabla `provincias` corresponde a la tabla PROVINCIAS del **Modelo Relacional** del Censo
+(`codigo_provincia` PK, `nombre_provincia`).
+
+### Capas y archivos principales
+
+| Capa | Clases |
+|---|---|
+| Dominio | `ProvinceModel`, `ProvinceId` (código de 2 dígitos), `ProvinceName`, `InvalidProvinceIdException`, `ProvinceNotFoundException`, `ProvinceAlreadyExistsException` |
+| Puertos de entrada | `application/port/in/{Create,Update,Delete,GetById,GetAll}Province*UseCase` |
+| Puertos de salida | `application/port/out/{Save,Update,Delete,GetById,GetAll}Province*Port` |
+| Servicios | `application/service/*ProvinceService` |
+| **Adaptador de persistencia (MySQL)** | `infrastructure/adapter/persistence/repository/ProvinceRepositoryMySQL` + `entity/ProvinceEntity`, `dto/ProvincePersistenceDto`, `mapper/ProvincePersistenceMapper` |
+| Adaptador de entrada (CLI) | `ProvinceController`, `ProvinceDesktopMapper`, DTOs, `ProvinceResponsePrinter`, handlers `*ProvinceHandler` |
+
+### Base de datos
+
+El script tipo *backup* está en [`database/backup_users_management.sql`](database/backup_users_management.sql)
+(crea la base `crud_usuarios`, las tablas `users` y `provincias` y los datos de prueba):
+
+```bash
+mysql -u root -p < database/backup_users_management.sql
+```
+
+Luego configura tu conexión local en `src/main/resources/application.properties`
+(`db.host`, `db.port`, `db.name=crud_usuarios`, `db.username`, `db.password`).
+Usuario de prueba: `admin@example.com` / `Admin1234!`.
+
+### Menú de la CLI
+
+```
+[12] List all provinces        [13] Find province by code
+[14] Create province           [15] Update province
+[16] Delete province
+```
+
+Los casos de uso de `User` (1–6) y de `Municipality` (7–11) siguen funcionando sin cambios.
