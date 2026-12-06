@@ -19,6 +19,11 @@ public enum MenuOption {
   CREATE_MUNICIPALITY(9, "Create municipality"),
   UPDATE_MUNICIPALITY(10, "Update municipality"),
   DELETE_MUNICIPALITY(11, "Delete municipality"),
+  LIST_PROVINCES(12, "List all provinces"),
+  FIND_PROVINCE(13, "Find province by code"),
+  CREATE_PROVINCE(14, "Create province"),
+  UPDATE_PROVINCE(15, "Update province"),
+  DELETE_PROVINCE(16, "Delete province"),
   EXIT(0, "Exit");
 
   private final int number;

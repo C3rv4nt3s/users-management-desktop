@@ -8,6 +8,7 @@ import static org.mockito.Mockito.mockStatic;
 
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.exception.PersistenceException;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.MunicipalityController;
+import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.ProvinceController;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.UserController;
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -126,6 +127,53 @@ class DependencyContainerTest {
       // Assert
       assertSame(
           first, second, "municipalityController() must return the same instance on every call");
+    }
+  }
+
+  // ── provinceController() — adaptador MySQL sobre la misma conexión
+
+  @Test
+  @DisplayName("provinceController() returns a non-null ProvinceController")
+  void shouldReturnNonNullProvinceController() {
+    // Arrange
+    try (final MockedStatic<DriverManager> mockedDriverManager = mockStatic(DriverManager.class)) {
+      mockedDriverManager
+          .when(
+              () ->
+                  DriverManager.getConnection(
+                      any(String.class), any(String.class), any(String.class)))
+          .thenReturn(mockConnection);
+
+      // Act
+      final DependencyContainer container = new DependencyContainer();
+
+      // Assert
+      assertNotNull(
+          container.provinceController(),
+          "provinceController() must return a non-null ProvinceController");
+    }
+  }
+
+  @Test
+  @DisplayName("provinceController() returns the same instance on every call")
+  void shouldReturnTheSameProvinceControllerInstanceOnEveryCall() {
+    // Arrange
+    try (final MockedStatic<DriverManager> mockedDriverManager = mockStatic(DriverManager.class)) {
+      mockedDriverManager
+          .when(
+              () ->
+                  DriverManager.getConnection(
+                      any(String.class), any(String.class), any(String.class)))
+          .thenReturn(mockConnection);
+      final DependencyContainer container = new DependencyContainer();
+
+      // Act
+      final ProvinceController first = container.provinceController();
+      final ProvinceController second = container.provinceController();
+
+      // Assert
+      assertSame(
+          first, second, "provinceController() must return the same instance on every call");
     }
   }
 

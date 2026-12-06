@@ -18,6 +18,7 @@ public final class Main {
       new UserManagementCli(
               container.userController(),
               container.municipalityController(),
+              container.provinceController(),
               new ConsoleIO(scanner, System.out))
           .start();
     }
