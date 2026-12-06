@@ -31,3 +31,11 @@ VALUES (
     'ACTIVE'
 );
 
+-- =============================================
+-- Provincias del Censo de población (CEA) — tabla PROVINCIAS del Modelo Relacional.
+-- El código de 2 dígitos es el prefijo del código de los municipios (ej. 13 -> 13034).
+-- =============================================
+CREATE TABLE IF NOT EXISTS provincias (
+    codigo_provincia  CHAR(2)      NOT NULL PRIMARY KEY,
+    nombre_provincia  VARCHAR(100) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
