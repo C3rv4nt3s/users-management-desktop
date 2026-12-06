@@ -13,6 +13,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -126,5 +127,40 @@ class ProvinceRepositoryMySQLTest {
     when(connection.prepareStatement(anyString())).thenThrow(new SQLException("Select failed"));
 
     assertThrows(PersistenceException.class, () -> repository.getById(provinceId));
+  }
+
+  // ── getAll()
+
+  @Test
+  @DisplayName("getAll() maps every row returned by the query")
+  void shouldReturnAllProvinces() throws SQLException {
+    configureStatementAndResultSet();
+    when(resultSet.next()).thenReturn(true, true, false);
+    when(resultSet.getString("codigo_provincia")).thenReturn("13", "28");
+    when(resultSet.getString("nombre_provincia")).thenReturn("Ciudad Real", "Madrid");
+
+    final List<ProvinceModel> result = repository.getAll();
+
+    assertAll(
+        () -> assertEquals(2, result.size()),
+        () -> assertEquals("13", result.get(0).getId().value()),
+        () -> assertEquals("Madrid", result.get(1).getName().value()));
+  }
+
+  @Test
+  @DisplayName("getAll() returns an empty list when the table is empty")
+  void shouldReturnEmptyListWhenTableIsEmpty() throws SQLException {
+    configureStatementAndResultSet();
+    when(resultSet.next()).thenReturn(false);
+
+    assertTrue(repository.getAll().isEmpty());
+  }
+
+  @Test
+  @DisplayName("getAll() throws PersistenceException when the query raises SQLException")
+  void shouldThrowPersistenceExceptionWhenFindAllFails() throws SQLException {
+    when(connection.prepareStatement(anyString())).thenThrow(new SQLException("Select failed"));
+
+    assertThrows(PersistenceException.class, () -> repository.getAll());
   }
 }
