@@ -40,3 +40,8 @@ build/
 .idea/
 *.log
 
+### Credenciales y archivos generados (examen final) ###
+.env
+*.local.properties
+config/application.properties
+reports/
