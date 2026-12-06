@@ -19,6 +19,7 @@ public final class Main {
               container.userController(),
               container.municipalityController(),
               container.provinceController(),
+              container.reportController(),
               new ConsoleIO(scanner, System.out))
           .start();
     }

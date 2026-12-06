@@ -1,5 +1,6 @@
 package com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli;
 
+import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.CensusReportsHandler;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.CreateMunicipalityHandler;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.CreateProvinceHandler;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.CreateUserHandler;
@@ -20,10 +21,12 @@ import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.Up
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.io.ConsoleIO;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.io.MunicipalityResponsePrinter;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.io.ProvinceResponsePrinter;
+import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.io.QueryResultPrinter;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.io.UserResponsePrinter;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.menu.MenuOption;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.MunicipalityController;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.ProvinceController;
+import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.ReportController;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.UserController;
 import jakarta.validation.ConstraintViolationException;
 import java.util.Map;
@@ -44,6 +47,7 @@ public final class UserManagementCli {
   private final UserController userController;
   private final MunicipalityController municipalityController;
   private final ProvinceController provinceController;
+  private final ReportController reportController;
   private final ConsoleIO console;
 
   public void start() {
@@ -125,7 +129,10 @@ public final class UserManagementCli {
             new UpdateProvinceHandler(provinceController, console, provincePrinter)),
         Map.entry(
             MenuOption.DELETE_PROVINCE,
-            new DeleteProvinceHandler(provinceController, console)));
+            new DeleteProvinceHandler(provinceController, console)),
+        Map.entry(
+            MenuOption.CENSUS_REPORTS,
+            new CensusReportsHandler(reportController, console, new QueryResultPrinter(console))));
   }
 
   private void printMenu() {

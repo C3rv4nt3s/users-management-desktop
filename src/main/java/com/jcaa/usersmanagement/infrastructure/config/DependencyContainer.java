@@ -6,6 +6,7 @@ import com.jcaa.usersmanagement.application.port.in.CreateUserUseCase;
 import com.jcaa.usersmanagement.application.port.in.DeleteMunicipalityUseCase;
 import com.jcaa.usersmanagement.application.port.in.DeleteProvinceUseCase;
 import com.jcaa.usersmanagement.application.port.in.DeleteUserUseCase;
+import com.jcaa.usersmanagement.application.port.in.ExportReportUseCase;
 import com.jcaa.usersmanagement.application.port.in.GetAllMunicipalitiesUseCase;
 import com.jcaa.usersmanagement.application.port.in.GetAllProvincesUseCase;
 import com.jcaa.usersmanagement.application.port.in.GetAllUsersUseCase;
@@ -13,6 +14,8 @@ import com.jcaa.usersmanagement.application.port.in.GetMunicipalityByIdUseCase;
 import com.jcaa.usersmanagement.application.port.in.GetProvinceByIdUseCase;
 import com.jcaa.usersmanagement.application.port.in.GetUserByIdUseCase;
 import com.jcaa.usersmanagement.application.port.in.LoginUseCase;
+import com.jcaa.usersmanagement.application.port.in.NotifyReportGeneratedUseCase;
+import com.jcaa.usersmanagement.application.port.in.RunCensusQueryUseCase;
 import com.jcaa.usersmanagement.application.port.in.UpdateMunicipalityUseCase;
 import com.jcaa.usersmanagement.application.port.in.UpdateProvinceUseCase;
 import com.jcaa.usersmanagement.application.port.in.UpdateUserUseCase;
@@ -23,6 +26,7 @@ import com.jcaa.usersmanagement.application.service.DeleteMunicipalityService;
 import com.jcaa.usersmanagement.application.service.DeleteProvinceService;
 import com.jcaa.usersmanagement.application.service.DeleteUserService;
 import com.jcaa.usersmanagement.application.service.EmailNotificationService;
+import com.jcaa.usersmanagement.application.service.ExportReportService;
 import com.jcaa.usersmanagement.application.service.GetAllMunicipalitiesService;
 import com.jcaa.usersmanagement.application.service.GetAllProvincesService;
 import com.jcaa.usersmanagement.application.service.GetAllUsersService;
@@ -30,21 +34,32 @@ import com.jcaa.usersmanagement.application.service.GetMunicipalityByIdService;
 import com.jcaa.usersmanagement.application.service.GetProvinceByIdService;
 import com.jcaa.usersmanagement.application.service.GetUserByIdService;
 import com.jcaa.usersmanagement.application.service.LoginService;
+import com.jcaa.usersmanagement.application.service.NotifyReportGeneratedService;
+import com.jcaa.usersmanagement.application.service.RunCensusQueryService;
 import com.jcaa.usersmanagement.application.service.UpdateMunicipalityService;
 import com.jcaa.usersmanagement.application.service.UpdateProvinceService;
 import com.jcaa.usersmanagement.application.service.UpdateUserService;
 import com.jcaa.usersmanagement.infrastructure.adapter.email.JavaMailEmailSenderAdapter;
 import com.jcaa.usersmanagement.infrastructure.adapter.email.SmtpConfig;
+import com.jcaa.usersmanagement.infrastructure.adapter.export.ExcelReportExporter;
+import com.jcaa.usersmanagement.infrastructure.adapter.export.JsonReportExporter;
+import com.jcaa.usersmanagement.infrastructure.adapter.export.PdfReportExporter;
+import com.jcaa.usersmanagement.infrastructure.adapter.persistence.config.ConnectionProvider;
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.config.DatabaseConfig;
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.config.DatabaseConnectionFactory;
+import com.jcaa.usersmanagement.infrastructure.adapter.persistence.repository.CensusQueryRepositoryMySQL;
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.repository.MunicipalityRepositoryInMemory;
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.repository.ProvinceRepositoryMySQL;
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.repository.UserRepositoryMySQL;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.MunicipalityController;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.ProvinceController;
+import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.ReportController;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.UserController;
 
+import java.nio.file.Path;
 import java.sql.Connection;
+import java.time.Clock;
+import java.util.List;
 import jakarta.validation.Validator;
 
 public final class DependencyContainer {
@@ -56,6 +71,10 @@ public final class DependencyContainer {
   private static final String DB_PASSWORD = "db.password";
   private static final String DB_SSL_MODE = "db.ssl.mode";
 
+  private static final String REPORTS_OUTPUT_DIR = "reports.output.dir";
+  private static final String REPORTS_NOTIFY_TO = "reports.notify.to";
+  private static final String DEFAULT_REPORTS_DIR = "reports";
+
   private static final String SMTP_HOST = "smtp.host";
   private static final String SMTP_PORT = "smtp.port";
   private static final String SMTP_USER = "smtp.username";
@@ -66,6 +85,7 @@ public final class DependencyContainer {
   private final UserController userController;
   private final MunicipalityController municipalityController;
   private final ProvinceController provinceController;
+  private final ReportController reportController;
 
   public DependencyContainer() {
     final AppProperties properties = AppProperties.withExternalOverrides();
@@ -142,6 +162,33 @@ public final class DependencyContainer {
             deleteProvinceUseCase,
             getProvinceByIdUseCase,
             getAllProvincesUseCase);
+
+    // Consultas del CEA (examen final): base de datos remota (JDBC), Strategy de exportación y SMTP.
+    // El adaptador de consultas abre una conexión nueva por consulta: si la base remota no responde,
+    // solo falla esa consulta y la consola vuelve al menú.
+    final DatabaseConfig databaseConfig = buildDatabaseConfig(properties);
+    final ConnectionProvider reportsConnectionProvider =
+        () -> DatabaseConnectionFactory.createConnection(databaseConfig);
+    final Clock clock = Clock.systemDefaultZone();
+
+    final RunCensusQueryUseCase runCensusQueryUseCase =
+        new RunCensusQueryService(
+            new CensusQueryRepositoryMySQL(reportsConnectionProvider, clock), validator, clock);
+    final ExportReportUseCase exportReportUseCase =
+        new ExportReportService(
+            List.of(new JsonReportExporter(), new ExcelReportExporter(), new PdfReportExporter()),
+            Path.of(properties.getOrDefault(REPORTS_OUTPUT_DIR, DEFAULT_REPORTS_DIR)),
+            validator,
+            clock);
+    final NotifyReportGeneratedUseCase notifyReportGeneratedUseCase =
+        new NotifyReportGeneratedService(emailSender, validator);
+
+    this.reportController =
+        new ReportController(
+            runCensusQueryUseCase,
+            exportReportUseCase,
+            notifyReportGeneratedUseCase,
+            properties.getOrDefault(REPORTS_NOTIFY_TO, ""));
   }
 
   public UserController userController() {
@@ -154,6 +201,10 @@ public final class DependencyContainer {
 
   public ProvinceController provinceController() {
     return provinceController;
+  }
+
+  public ReportController reportController() {
+    return reportController;
   }
 
   private static Connection buildDatabaseConnection(final AppProperties properties) {
