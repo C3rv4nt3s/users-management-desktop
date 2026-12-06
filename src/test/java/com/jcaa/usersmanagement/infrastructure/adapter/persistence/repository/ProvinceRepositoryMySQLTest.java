@@ -163,4 +163,30 @@ class ProvinceRepositoryMySQLTest {
 
     assertThrows(PersistenceException.class, () -> repository.getAll());
   }
+
+  // ── update()
+
+  @Test
+  @DisplayName("update() executes UPDATE (name, id) and returns the refreshed province")
+  void shouldUpdateProvinceAndReturnById() throws SQLException {
+    configureStatementAndResultSet();
+    when(resultSet.next()).thenReturn(true);
+    configureResultSetRow();
+
+    final ProvinceModel result = repository.update(provinceModel);
+
+    verify(statement).setString(1, NAME);
+    verify(statement).setString(2, ID);
+    verify(statement).executeUpdate();
+    assertEquals(ID, result.getId().value());
+  }
+
+  @Test
+  @DisplayName("update() throws PersistenceException when UPDATE raises SQLException")
+  void shouldThrowPersistenceExceptionWhenUpdateFails() throws SQLException {
+    when(connection.prepareStatement(anyString())).thenReturn(statement);
+    when(statement.executeUpdate()).thenThrow(new SQLException("Update failed"));
+
+    assertThrows(PersistenceException.class, () -> repository.update(provinceModel));
+  }
 }

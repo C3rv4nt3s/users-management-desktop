@@ -3,6 +3,7 @@ package com.jcaa.usersmanagement.application.service.mapper;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.jcaa.usersmanagement.application.service.dto.command.CreateProvinceCommand;
+import com.jcaa.usersmanagement.application.service.dto.command.UpdateProvinceCommand;
 import com.jcaa.usersmanagement.application.service.dto.query.GetProvinceByIdQuery;
 import com.jcaa.usersmanagement.domain.exception.InvalidProvinceIdException;
 import com.jcaa.usersmanagement.domain.model.ProvinceModel;
@@ -41,5 +42,17 @@ class ProvinceApplicationMapperTest {
     assertEquals(
         new ProvinceId("13"),
         ProvinceApplicationMapper.fromGetProvinceByIdQueryToProvinceId(new GetProvinceByIdQuery("13")));
+  }
+
+  @Test
+  @DisplayName("fromUpdateCommandToModel() convierte el command a un modelo de dominio")
+  void shouldMapUpdateCommandToModel() {
+    final ProvinceModel model =
+        ProvinceApplicationMapper.fromUpdateCommandToModel(
+            new UpdateProvinceCommand("13", "Ciudad Real Norte"));
+
+    assertAll(
+        () -> assertEquals(new ProvinceId("13"), model.getId()),
+        () -> assertEquals(new ProvinceName("Ciudad Real Norte"), model.getName()));
   }
 }
