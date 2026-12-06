@@ -1,5 +1,6 @@
 package com.jcaa.usersmanagement.infrastructure.adapter.persistence.repository;
 
+import com.jcaa.usersmanagement.application.port.out.DeleteProvincePort;
 import com.jcaa.usersmanagement.application.port.out.GetAllProvincesPort;
 import com.jcaa.usersmanagement.application.port.out.GetProvinceByIdPort;
 import com.jcaa.usersmanagement.application.port.out.SaveProvincePort;
@@ -31,7 +32,8 @@ public final class ProvinceRepositoryMySQL
     implements SaveProvincePort,
         GetProvinceByIdPort,
         GetAllProvincesPort,
-        UpdateProvincePort {
+        UpdateProvincePort,
+        DeleteProvincePort {
 
   private static final String SQL_INSERT =
       "INSERT INTO provincias (codigo_provincia, nombre_provincia) VALUES (?, ?)";
@@ -44,6 +46,8 @@ public final class ProvinceRepositoryMySQL
 
   private static final String SQL_UPDATE =
       "UPDATE provincias SET nombre_provincia = ? WHERE codigo_provincia = ?";
+
+  private static final String SQL_DELETE = "DELETE FROM provincias WHERE codigo_provincia = ?";
 
   private final Connection connection;
 
@@ -83,6 +87,16 @@ public final class ProvinceRepositoryMySQL
     final ProvincePersistenceDto dto = ProvincePersistenceMapper.fromModelToDto(province);
     executeUpdate(dto);
     return findByIdOrFail(province.getId());
+  }
+
+  @Override
+  public void delete(final ProvinceId provinceId) {
+    try (final PreparedStatement statement = connection.prepareStatement(SQL_DELETE)) {
+      statement.setString(1, provinceId.value());
+      statement.executeUpdate();
+    } catch (final SQLException exception) {
+      throw PersistenceException.becauseProvinceDeleteFailed(provinceId.value(), exception);
+    }
   }
 
   private void executeSave(final ProvincePersistenceDto dto) {
