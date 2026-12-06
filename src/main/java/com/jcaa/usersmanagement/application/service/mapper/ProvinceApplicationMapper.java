@@ -1,6 +1,7 @@
 package com.jcaa.usersmanagement.application.service.mapper;
 
 import com.jcaa.usersmanagement.application.service.dto.command.CreateProvinceCommand;
+import com.jcaa.usersmanagement.application.service.dto.query.GetProvinceByIdQuery;
 import com.jcaa.usersmanagement.domain.model.ProvinceModel;
 import com.jcaa.usersmanagement.domain.valueobject.ProvinceId;
 import com.jcaa.usersmanagement.domain.valueobject.ProvinceName;
@@ -11,5 +12,9 @@ public class ProvinceApplicationMapper {
 
   public ProvinceModel fromCreateCommandToModel(final CreateProvinceCommand command) {
     return ProvinceModel.create(new ProvinceId(command.id()), new ProvinceName(command.name()));
+  }
+
+  public ProvinceId fromGetProvinceByIdQueryToProvinceId(final GetProvinceByIdQuery query) {
+    return new ProvinceId(query.id());
   }
 }
